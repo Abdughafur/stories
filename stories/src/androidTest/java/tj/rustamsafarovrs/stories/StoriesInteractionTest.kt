@@ -57,6 +57,30 @@ class StoriesInteractionTest {
         composeRule.runOnIdle { assertEquals(1, finishCount) }
     }
 
+    @Test
+    fun didFinish_isInvokedOnlyOnceAfterPauseAndResume() {
+        val controller = StoriesController()
+        var finishCount = 0
+
+        composeRule.setContent {
+            Stories(
+                model = StoriesModel(
+                    slides = listOf(slide("Only")),
+                    config = StoriesDefaults(slideDurationMs = 60_000L),
+                ),
+                controller = controller,
+                didFinish = { finishCount++ },
+            )
+        }
+
+        composeRule.tapOnRightSide()
+        composeRule.runOnIdle { assertEquals(1, finishCount) }
+
+        composeRule.runOnIdle { controller.doPause() }
+        composeRule.runOnIdle { controller.doPlay() }
+        composeRule.runOnIdle { assertEquals(1, finishCount) }
+    }
+
     private fun slide(label: String) = StoriesModel.Slide(
         background = drawableBackground(R.drawable.sample_slide_0),
         overlay = { Text(label) },
@@ -64,7 +88,7 @@ class StoriesInteractionTest {
 
     private fun ComposeContentTestRule.tapOnRightSide() {
         onRoot().performTouchInput {
-            click(Offset(size.width * 0.75f, size.height / 2f))
+            click(Offset(width * 0.75f, height / 2f))
         }
     }
 }
