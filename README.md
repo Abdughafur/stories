@@ -251,7 +251,6 @@ fun CustomSlideOverlay(controller: StoriesController) {
 - **Minimum SDK**: 24 (Android 7.0)
 - **Compile SDK**: 36
 - **Target SDK (sample app)**: 36
-- **Minimum SDK**: 24 (Android 7.0)
 - **Gradle Wrapper**: 8.13
 - **Android Gradle Plugin (AGP)**: 8.13.1
 - **Kotlin**: 2.2.21
