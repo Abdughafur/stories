@@ -23,6 +23,7 @@ internal fun ClickArea(
     playClicked: () -> Unit,
     pauseClicked: () -> Unit,
 ) {
+    val clickToPauseEnabled = config.clickToPauseEnabled
     val latestConfig by rememberUpdatedState(config)
     val latestIsPlaying by rememberUpdatedState(isPlaying)
     val latestPreviousClicked by rememberUpdatedState(previousClicked)
@@ -33,7 +34,7 @@ internal fun ClickArea(
     Box(
         Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .pointerInput(clickToPauseEnabled) {
                 var resumeAfterLongPress = false
 
                 detectTapGestures(
@@ -48,13 +49,17 @@ internal fun ClickArea(
                             }
                         }
                     },
-                    onLongPress = {
-                        // A hold pauses only active playback. A manually paused story
-                        // must remain paused after the pointer is released.
-                        if (latestConfig.clickToPauseEnabled && latestIsPlaying) {
-                            resumeAfterLongPress = true
-                            latestPauseClicked()
+                    // A disabled pause gesture must not consume long taps: they should
+                    // still be handled as normal navigation taps on release.
+                    onLongPress = if (clickToPauseEnabled) {
+                        {
+                            if (latestIsPlaying) {
+                                resumeAfterLongPress = true
+                                latestPauseClicked()
+                            }
                         }
+                    } else {
+                        null
                     },
                     onTap = { offset ->
                         if (!latestConfig.clickToChangeEnabled) {
