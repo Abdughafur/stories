@@ -35,15 +35,24 @@ fun Stories(
     var slideState by remember(controller) {
         mutableStateOf<SlideState>(SlideState.Play)
     }
+    var isFinished by remember(model) {
+        mutableStateOf(false)
+    }
 
     // Keep callbacks connected to the latest state without capturing stale values.
     SideEffect {
         controller.next = {
-            val nextIndex = model.getNextIndex(currentIndex)
-            if (nextIndex != null) {
-                currentIndex = nextIndex
-            } else {
-                didFinish()
+            if (!isFinished) {
+                val nextIndex = model.getNextIndex(currentIndex)
+                if (nextIndex != null) {
+                    currentIndex = nextIndex
+                } else {
+                    // Mark completion before invoking user code so re-entrant calls
+                    // and later pause/resume events cannot dispatch it again.
+                    isFinished = true
+                    progress = model.config.slideDurationMs
+                    didFinish()
+                }
             }
         }
         controller.previous = {
@@ -58,8 +67,8 @@ fun Stories(
         onDispose { controller.clearCallbacks() }
     }
 
-    LaunchedEffect(model, currentIndex, slideState) {
-        if (slideState == SlideState.Play) {
+    LaunchedEffect(model, currentIndex, slideState, isFinished) {
+        if (slideState == SlideState.Play && !isFinished) {
             val duration = model.config.slideDurationMs
             while (progress < duration) {
                 val elapsed = minOf(50L, duration - progress)
