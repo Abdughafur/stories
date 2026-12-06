@@ -58,6 +58,30 @@ class StoriesInteractionTest {
     }
 
     @Test
+    fun longPressNavigatesWhenPauseGestureIsDisabled() {
+        composeRule.setContent {
+            Stories(
+                model = StoriesModel(
+                    slides = listOf(
+                        slide("First"),
+                        slide("Second"),
+                    ),
+                    config = StoriesDefaults(
+                        slideDurationMs = 60_000L,
+                        clickToPauseEnabled = false,
+                    ),
+                ),
+            )
+        }
+
+        composeRule.onRoot().performTouchInput {
+            longClick(Offset(width * 0.75f, height / 2f))
+        }
+
+        composeRule.onNodeWithText("Second").assertIsDisplayed()
+    }
+
+    @Test
     fun didFinish_isInvokedOnlyOnceAfterPauseAndResume() {
         val controller = StoriesController()
         var finishCount = 0
