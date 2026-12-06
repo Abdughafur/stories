@@ -1,11 +1,15 @@
 # Android Stories Library
 
-[![Latest Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/rustamsafarovrs/stories/releases)
+[![Latest Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/rustamsafarovrs/stories/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/platform-Android-green.svg)](https://developer.android.com/)
 [![Compose](https://img.shields.io/badge/Jetpack%20Compose-2025.06.00-blue.svg)](https://developer.android.com/jetpack/compose)
 
 A modern Android library for creating Instagram/Snapchat-style stories using Jetpack Compose. This library provides a customizable and easy-to-use component for displaying sequential content with automatic progression and user interaction controls.
+
+## Version 2.0.0
+
+**Compatibility note:** `StoriesModel` now validates its input during construction. Empty slide lists, an `initialSlideIndex` outside the slide list, and non-positive `slideDurationMs` values throw `IllegalArgumentException`. This fail-fast behavior can affect callers that previously created invalid models and checked them later. Ensure model data is valid before constructing `StoriesModel`.
 
 ## Features
 
@@ -24,7 +28,7 @@ Add the dependency to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.rustamsafarovrs:stories:1.1.0")
+    implementation("com.github.rustamsafarovrs:stories:2.0.0")
 }
 ```
 
@@ -42,10 +46,10 @@ fun MyStories() {
             StoriesModel.Slide(drawableBackground(R.drawable.image2))
         )
     )
-    
+
     Stories(
         model = storiesModel,
-        didFinish = { 
+        didFinish = {
             // Handle story completion
         }
     )
@@ -58,12 +62,12 @@ fun MyStories() {
 @Composable
 fun StoriesWithOverlay() {
     val controller = remember { StoriesController() }
-    
+
     val storiesModel = StoriesModel(
         slides = listOf(
             StoriesModel.Slide(
                 background = drawableBackground(R.drawable.image1),
-                overlay = { 
+                overlay = {
                     Text(
                         "Custom overlay content",
                         color = Color.White,
@@ -73,7 +77,7 @@ fun StoriesWithOverlay() {
             )
         )
     )
-    
+
     Stories(
         model = storiesModel,
         controller = controller,
@@ -100,7 +104,7 @@ fun Stories(
 **Parameters:**
 - `model`: The stories data model containing slides and configuration
 - `controller`: Optional controller for programmatic navigation
-- `didFinish`: Callback invoked when all stories are completed
+- `didFinish`: Callback invoked once when all stories are completed
 
 ### StoriesModel
 
@@ -109,7 +113,8 @@ Data class representing the stories content and configuration.
 ```kotlin
 data class StoriesModel(
     val slides: List<Slide>,
-    val config: StoriesDefaults = StoriesDefaults()
+    val config: StoriesDefaults = StoriesDefaults(),
+    val initialSlideIndex: Int = 0
 )
 ```
 
@@ -135,7 +140,6 @@ StoriesModel.Slide(drawableBackground(R.drawable.my_image))
 ```kotlin
 StoriesModel.Slide(urlBackground("https://example.com/image.jpg"))
 ```
-
 
 ### StoriesController
 
@@ -183,12 +187,13 @@ data class StoriesDefaults(
 - **Left side tap**: Go to previous slide
 - **Right side tap**: Go to next slide
 - **Right side tap on the last slide**: Finish stories
-- **Tap and hold**: Pause story progression
+- **Tap and hold**: Pause story progression when `clickToPauseEnabled` is true
 
 ### Gesture Controls
-- Tap and hold anywhere to pause
-- Release to resume playback
+- Tap and hold anywhere to pause when pause gestures are enabled
+- Release to resume playback if it was playing before the hold
 - Tap left/right edges to navigate
+- Long presses remain navigation taps when pause gestures are disabled
 
 ## Customization Examples
 
@@ -223,9 +228,9 @@ fun CustomSlideOverlay(controller: StoriesController) {
             color = Color.White,
             style = MaterialTheme.typography.headlineMedium
         )
-        
+
         Spacer(modifier = Modifier.weight(1f))
-        
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
