@@ -52,7 +52,7 @@ internal fun ClickArea(
                     // A disabled pause gesture must not consume long taps: they should
                     // still be handled as normal navigation taps on release.
                     onLongPress = if (clickToPauseEnabled) {
-                        {
+                        { _ ->
                             if (latestIsPlaying) {
                                 resumeAfterLongPress = true
                                 latestPauseClicked()
