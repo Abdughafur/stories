@@ -3,7 +3,7 @@
 [![Latest Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/rustamsafarovrs/stories/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/platform-Android-green.svg)](https://developer.android.com/)
-[![Compose](https://img.shields.io/badge/Jetpack%20Compose-2025.06.00-blue.svg)](https://developer.android.com/jetpack/compose)
+[![Compose BOM](https://img.shields.io/badge/Compose%20BOM-2025.11.00-blue.svg)](https://developer.android.com/jetpack/compose)
 
 A modern Android library for creating Instagram/Snapchat-style stories using Jetpack Compose. This library provides a customizable and easy-to-use component for displaying sequential content with automatic progression and user interaction controls.
 
@@ -249,18 +249,33 @@ fun CustomSlideOverlay(controller: StoriesController) {
 ## Requirements
 
 - **Minimum SDK**: 24 (Android 7.0)
-- **Target SDK**: 35
-- **Kotlin**: 2.1.21+
-- **Jetpack Compose**: 2025.06.00+
-- **Java**: 17+
+- **Compile SDK**: 36
+- **Target SDK (sample app)**: 36
+- **Minimum SDK**: 24 (Android 7.0)
+- **Gradle Wrapper**: 8.13
+- **Android Gradle Plugin (AGP)**: 8.13.1
+- **Kotlin**: 2.2.21
+- **Jetpack Compose BOM**: 2025.11.00
+- **Java**: 17
 
-## Dependencies
+## Dependency Versions
 
-The library uses the following dependencies:
-- Jetpack Compose UI
-- Jetpack Compose Material3
-- Glide Compose (for image loading)
-- Landscapist Glide (for image display with shimmer effects)
+The versions below are taken from the project's Gradle version catalog (`gradle/libs.versions.toml`) and module build files:
+
+| Component | Version |
+|---|---:|
+| Gradle Wrapper | `8.13` |
+| Android Gradle Plugin | `8.13.1` |
+| Kotlin | `2.2.21` |
+| Jetpack Compose BOM | `2025.11.00` |
+| Glide Compose | `1.0.0-beta08` |
+| Landscapist Glide | `1.3.6` |
+| AndroidX Core KTX | `1.17.0` |
+| AndroidX Lifecycle Runtime KTX | `2.9.4` |
+| AndroidX Activity Compose | `1.11.0` (sample app) |
+| Java toolchain / bytecode target | `17` |
+
+The library and sample app compile against Android SDK 36. The sample app targets SDK 36; the library's minimum supported Android SDK is 24.
 
 ## Sample App
 
