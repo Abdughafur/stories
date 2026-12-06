@@ -75,7 +75,10 @@ class StoriesInteractionTest {
         }
 
         composeRule.onRoot().performTouchInput {
-            longClick(Offset(width * 0.75f, height / 2f))
+            val position = Offset(width * 0.75f, height / 2f)
+            down(position)
+            advanceEventTime(1_000L)
+            up()
         }
 
         composeRule.onNodeWithText("Second").assertIsDisplayed()
